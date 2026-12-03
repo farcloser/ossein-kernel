@@ -11,9 +11,9 @@ pins:
     url: https://cdn.kernel.org/pub/linux/kernel/v${major}.x/linux-${version}.tar.xz
     verify: pgp-sha256sums https://cdn.kernel.org/pub/linux/kernel/v${major}.x/sha256sums.asc https://git.kernel.org/pub/scm/docs/kernel/pgpkeys.git/plain/keys/632D3A06589DA6B1.asc B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1
     digest:
-      version: 7.3.6
-      source: 80d62bce31caab8042ca428a65c41e58742e2753d918ed2c245455a98b08eec6
-      sha256: 8183d475a76a0faffa92d6cd500af421f589dfd0300a0f1060bb875e11d45723
+      version: 7.3.7
+      source: eb89ddb635c033528900a9814c5ca78ef95fbf1e6a2690e26c5005f78c271809
+      sha256: c4cbb90c12f90d59e49320b9ab0b5e7b7de0c15dd56ede5bc0c81ba16b30e59d
   # An exact LLVM release tarball, not apt's clang-NN, which keeps only the newest build per
   # major. LLVM's own release workflow attests the asset (SLSA provenance), and the pin names
   # that workflow as the signer: the owner alone would accept an attestation from any
