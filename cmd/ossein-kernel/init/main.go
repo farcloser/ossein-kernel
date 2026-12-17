@@ -147,6 +147,7 @@ func setupOverlayRoot() error {
 	newRoot := overlayMountpoint + "/root"
 
 	for _, d := range []string{lower, upper, work, newRoot} {
+		// #nosec G301 -- mountpoints, and the upper that gives the new root its mode: see dirMode
 		if err := os.Mkdir(d, dirMode); err != nil {
 			return fmt.Errorf(errFmtMkdir, d, err)
 		}
@@ -163,6 +164,7 @@ func setupOverlayRoot() error {
 	}
 
 	oldRoot := newRoot + "/oldroot"
+	// #nosec G301 -- a mountpoint in the new root: see dirMode
 	if err := os.Mkdir(oldRoot, dirMode); err != nil { // writable: lands in the overlay upper
 		return fmt.Errorf(errFmtMkdir, oldRoot, err)
 	}
@@ -203,6 +205,7 @@ func mountBase() error {
 		// virtiofsd can't honour the guest root's DAC override). Sized by VM RAM.
 		{fsTmpfs, "/kbuild", fsTmpfs, 0, ""},
 	} {
+		// #nosec G301 -- the guest's system mountpoints: see dirMode
 		if err := os.MkdirAll(spec.target, dirMode); err != nil {
 			return fmt.Errorf(errFmtMkdir, spec.target, err)
 		}
@@ -241,6 +244,7 @@ func mountShares() error {
 
 // mountVirtiofs mounts a virtio-fs share (addressed by tag, set host-side in internal/vm).
 func mountVirtiofs(tag, target string) error {
+	// #nosec G301 -- a mountpoint: see dirMode
 	if err := os.MkdirAll(target, dirMode); err != nil {
 		return fmt.Errorf(errFmtMkdir, target, err)
 	}
@@ -342,10 +346,12 @@ func writeResolvConf(servers []net.IP) error {
 		return nil
 	}
 
+	// #nosec G301 -- /etc is read by every user: see dirMode
 	if err := os.MkdirAll("/etc", dirMode); err != nil {
 		return fmt.Errorf(errFmtMkdir, "/etc", err)
 	}
 
+	// #nosec G306 -- resolv.conf is read by every user (apt resolves as _apt): see fileMode
 	if err := os.WriteFile("/etc/resolv.conf", []byte(builder.String()), fileMode); err != nil {
 		return fmt.Errorf("write /etc/resolv.conf: %w", err)
 	}
@@ -364,6 +370,7 @@ func runBuild() (int, error) {
 	// Tee the build's output to a durable log on the /kernel share, on top of the live
 	// console. The console (hvc0) is best-effort — its tail can be lost on poweroff — so the
 	// fsync'd log is the authoritative record the host reads to debug a failed build.
+	// #nosec G302 -- the build log is for the host to read off the share: see fileMode
 	logFile, err := os.OpenFile(buildLog, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, fileMode)
 	if err != nil {
 		return initFailedStatus, fmt.Errorf(errFmtOpen, buildLog, err)
@@ -436,6 +443,7 @@ func readEnvFile(path string) ([]string, error) {
 // for the new directory entry. That replaces the old unix.Sync()+sleep with a hard
 // guarantee — when this returns, the host is certain to see the status.
 func writeStatus(code int) error {
+	// #nosec G302 -- the status is for the host to read off the share: see fileMode
 	file, err := os.OpenFile(statusPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, fileMode)
 	if err != nil {
 		return fmt.Errorf(errFmtOpen, statusPath, err)
