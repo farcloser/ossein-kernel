@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/Code-Hex/vz/v3 v3.8.0
 	github.com/alecthomas/kong v1.17.0
-	github.com/diskfs/go-diskfs v1.9.5
+	github.com/diskfs/go-diskfs v1.9.6
 	github.com/forkcloser/xz v1.1.2
 	github.com/google/go-containerregistry v0.22.1
 	github.com/insomniacslk/dhcp v0.0.0-20261014062924-c6bb46ad3f3a
