@@ -26,10 +26,10 @@ pins:
     extract-version: ^llvmorg-(?<version>[0-9]+\.[0-9]+\.[0-9]+)$
     version: 22.1.8
     url: https://github.com/llvm/llvm-project/releases/download/llvmorg-${version}/LLVM-${version}-Linux-ARM64.tar.xz
-    verify: github-attestation llvm/llvm-project llvm/llvm-project/.github/workflows/release-binaries.yml
+    verify: github-attestation llvm/llvm-project llvm/llvm-project/.github/workflows/release-binaries.yml refs/tags/llvmorg-${version}
     digest:
       version: 22.1.8
-      source: 8636f8929c9d2d358b161a6c807e54d90da1c04924c52682389c766fba3343f2
+      source: 7ae63635ce2b5e5861858935c110ee40ac564d23708c2323d8d020e179ff0b7f
       sha256: 805efad2bb91cb4967fa569e0881d10c0f69c04461cf671cccbae19f547acc34
   # Kata's bootstrap kernel: the cold-start seed for the very first build VM, never fetched
   # again once the factory self-hosts. GitHub attests the asset as an immutable release.

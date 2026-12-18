@@ -231,7 +231,7 @@ release-kernel tag:
     # --- pre-flight (cheap; fail before the long build and before any tag/push) ---
     # Tag is vX.Y.Z.N and X.Y.Z equals the pinned upstream source version: a release can
     # never disagree with the kernel it ships.
-    if ! printf '%s' "$tag" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'; then
+    if ! grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tag"; then
         echo "tag '$tag' must be vX.Y.Z.N (e.g. v${upstream}.1)" >&2
         exit 2
     fi
