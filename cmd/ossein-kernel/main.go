@@ -10,9 +10,7 @@ package main
 import (
 	"archive/tar"
 	"context"
-	"crypto/sha256"
 	_ "embed"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -31,14 +29,16 @@ import (
 
 	"github.com/alecthomas/kong"
 	uxz "github.com/forkcloser/xz"
+	ffilesystem "go.farcloser.world/filesystem"
+	"go.farcloser.world/filesystem/pathcheck"
+	"go.farcloser.world/integrity/digest"
+	"go.farcloser.world/xhttp"
+	"go.farcloser.world/xhttp/retry"
 
 	"github.com/mycophonic/primordium/app/logger"
 	"github.com/mycophonic/primordium/bytesize"
 	"github.com/mycophonic/primordium/compress"
 	"github.com/mycophonic/primordium/filesystem"
-	"github.com/mycophonic/primordium/filesystem/dirs"
-	"github.com/mycophonic/primordium/filesystem/pathcheck"
-	"github.com/mycophonic/primordium/network/transporter"
 
 	"github.com/farcloser/ossein-kernel/internal/rootfs"
 	"github.com/farcloser/ossein-kernel/internal/vm"
@@ -102,25 +102,26 @@ var (
 	errBuildExit     = errors.New("kernel build.sh exited non-zero")
 	errNoStatus      = errors.New("guest wrote no status file")
 	errDownloadHTTP  = errors.New("download failed")
-	errDownloadStall = errors.New("download stalled (no data within idle window)")
 	errTarEscape     = errors.New("llvm tar entry escapes destination")
 	errNoSeedVmlinux = errors.New("no vmlinux found in seed tarball")
 	errSHAMismatch   = errors.New("sha256 mismatch")
 )
 
 // Download resilience is LAYERED, because no single mechanism covers a multi-GB fetch:
-//   - transporter (newDownloadClient) gives request-level retry — backoff + jitter + Retry-After
-//     — for connection/header failures;
+//   - the client's retry transport (newDownloadClient) sends a request again, after a backoff
+//     or the Retry-After it was given, when it fails or is answered with a status worth
+//     another attempt;
 //   - the file-level loop in fetchFile re-GETs on a failure DURING the body copy, which the
 //     client's request-scoped retry does not cover;
-//   - the stallReader idle-watchdog aborts a body that goes quiet, which neither the client nor
-//     its base transport detects (transporter's progressBody only logs; DefaultTransport has no
-//     body timeout).
+//   - the client's transport fails a request, or the read of a body, that the server leaves
+//     silent for downloadIdleTimeout.
 const (
 	downloadAttempts    = 3                // file-level re-GET attempts on a body-copy failure
 	downloadRetryWait   = 3 * time.Second  // fixed backoff between those attempts
-	downloadIdleTimeout = 60 * time.Second // abort a body that receives no bytes for this long
-	downloadMaxBackoff  = 30 * time.Second // ceiling on the client's own request-level backoff
+	downloadIdleTimeout = 60 * time.Second // fail a request or a body that receives no bytes for this long
+	downloadRetries     = 3                // the client's own request-level retries
+	downloadBackoff     = time.Second      // the wait before the first of them
+	downloadMaxBackoff  = 30 * time.Second // ceiling on that backoff
 )
 
 // buildVMMemory sizes the build VM. Everything writable lives in RAM: the init pivots the
@@ -138,23 +139,37 @@ type config struct {
 	Out           string `default:"${build_dir}/kernel-arm64"                                                     help:"output kernel path (only promoted here if it passes the boot smoke-test)" name:"out"`
 	LocalVer      string `help:"kernel version tag"                                                               name:"localversion"                                                             required:"true"`
 
-	Init        string `help:"path to the cross-compiled guest init binary (linux/arm64)"                                   name:"init"          required:"true"`
-	KataURL     string `help:"URL of the Kata bootstrap-kernel tarball (.tar.zst), for cold-start seed"                     name:"kata-url"      required:"true"`
-	KataSHA     string `help:"sha256 of the Kata bootstrap-kernel tarball"                                                  name:"kata-sha256"   required:"true"`
-	Image       string `help:"debian build container image"                                                                 name:"image"         required:"true"`
-	DebianSuite string `help:"apt suite/codename"                                                                           name:"debian-suite"  required:"true"`
-	AptSnapshot string `help:"snapshot.debian.org archive timestamp all apt packages are pinned to (e.g. 20260701T025158Z)" name:"apt-snapshot"  required:"true"`
-	SourceURL   string `help:"URL of the kernel source tarball"                                                             name:"source-url"    required:"true"`
-	SourceSHA   string `help:"sha256 of the kernel source tarball"                                                          name:"source-sha256" required:"true"`
-	LLVMURL     string `help:"URL of the official LLVM release tarball"                                                     name:"llvm-url"      required:"true"`
-	LLVMSHA     string `help:"sha256 of the LLVM tarball"                                                                   name:"llvm-sha256"   required:"true"`
+	Init        string    `help:"path to the cross-compiled guest init binary (linux/arm64)"                                   name:"init"          required:"true"`
+	KataURL     string    `help:"URL of the Kata bootstrap-kernel tarball (.tar.zst), for cold-start seed"                     name:"kata-url"      required:"true"`
+	KataSHA     sha256Pin `help:"sha256 of the Kata bootstrap-kernel tarball"                                                  name:"kata-sha256"   required:"true"`
+	Image       string    `help:"debian build container image"                                                                 name:"image"         required:"true"`
+	DebianSuite string    `help:"apt suite/codename"                                                                           name:"debian-suite"  required:"true"`
+	AptSnapshot string    `help:"snapshot.debian.org archive timestamp all apt packages are pinned to (e.g. 20260701T025158Z)" name:"apt-snapshot"  required:"true"`
+	SourceURL   string    `help:"URL of the kernel source tarball"                                                             name:"source-url"    required:"true"`
+	SourceSHA   sha256Pin `help:"sha256 of the kernel source tarball"                                                          name:"source-sha256" required:"true"`
+	LLVMURL     string    `help:"URL of the official LLVM release tarball"                                                     name:"llvm-url"      required:"true"`
+	LLVMSHA     sha256Pin `help:"sha256 of the LLVM tarball"                                                                   name:"llvm-sha256"   required:"true"`
+}
+
+// sha256Pin is a --*-sha256 flag: the digest a download is held to, written as pins.yaml has
+// it, the bare hash in lowercase hexadecimal.
+type sha256Pin struct {
+	digest.Digest
+}
+
+// UnmarshalText reads the flag's value, which kong hands over as it was given.
+func (p *sha256Pin) UnmarshalText(text []byte) error {
+	parsed, err := digest.Parse(string(digest.SHA256) + ":" + string(text))
+	if err != nil {
+		return fmt.Errorf("not a sha256 in lowercase hexadecimal: %w", err)
+	}
+
+	p.Digest = parsed
+
+	return nil
 }
 
 func main() {
-	// Name our user-dirs namespace (~/Library/Caches/ossein-kernel/…) for any
-	// primordium helper that resolves a cache/temp dir.
-	dirs.SetAppName("ossein-kernel")
-
 	var cli config
 
 	kong.Parse(&cli,
@@ -192,8 +207,7 @@ func run(cfg config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	// One HTTP client (primordium transporter) for every host-side fetch; closed at run() exit
-	// to stop its background workers.
+	// One HTTP client for every host-side fetch.
 	client := newDownloadClient()
 	defer client.CloseIdleConnections()
 
@@ -248,7 +262,7 @@ func run(cfg config) error {
 	// The guest learns the tarball's name through build.env: the cache keys it by digest.
 	source := sourceTarball(workdir, cfg)
 
-	if err = fetchFile(ctx, client, cfg.SourceURL, source, cfg.SourceSHA, "kernel source"); err != nil {
+	if err = fetchFile(ctx, client, cfg.SourceURL, source, cfg.SourceSHA.Digest, "kernel source"); err != nil {
 		return err
 	}
 	// Toolchain: downloaded, extracted, and trimmed ON THE HOST, then mounted read-only
@@ -313,11 +327,7 @@ func stageWorkdir(cfg config, workdir string) error {
 		return fmt.Errorf("create workdir %s: %w", workdir, err)
 	}
 
-	if err := filesystem.WriteFile(
-		filepath.Join(workdir, "build.sh"),
-		buildScript,
-		filesystem.FilePermissionsPrivate,
-	); err != nil {
+	if err := writeFile(filepath.Join(workdir, "build.sh"), buildScript); err != nil {
 		return err
 	}
 	// allowlist model — tinyconfig + our single fragment (build.sh merges it).
@@ -340,11 +350,7 @@ func stageWorkdir(cfg config, workdir string) error {
 		"OSSEIN_SOURCE_TARBALL=" + filepath.Base(sourceTarball(workdir, cfg)),
 	}, "\n") + "\n"
 
-	if err := filesystem.WriteFile(
-		filepath.Join(workdir, "build.env"),
-		[]byte(env),
-		filesystem.FilePermissionsPrivate,
-	); err != nil {
+	if err := writeFile(filepath.Join(workdir, "build.env"), []byte(env)); err != nil {
 		return err
 	}
 
@@ -410,11 +416,7 @@ func smokeTest(ctx context.Context, kernelPath, rootImage string) error {
 	_ = os.Remove(filepath.Join(smokeDir, statusFile))
 
 	smoke := "#!/bin/bash\nset -e\necho \"smoke: kernel $(uname -r) booted; userland OK\"\nexit 0\n"
-	if err := filesystem.WriteFile(
-		filepath.Join(smokeDir, "build.sh"),
-		[]byte(smoke),
-		filesystem.FilePermissionsPrivate,
-	); err != nil {
+	if err := writeFile(filepath.Join(smokeDir, "build.sh"), []byte(smoke)); err != nil {
 		return err
 	}
 
@@ -520,7 +522,7 @@ func prepareRootfs(ctx context.Context, cfg config) (string, error) {
 		return "", fmt.Errorf("rename root disk into place: %w", err)
 	}
 
-	if err := filesystem.WriteFile(stamp, []byte(key), filesystem.FilePermissionsPrivate); err != nil {
+	if err := writeFile(stamp, []byte(key)); err != nil {
 		return "", err
 	}
 
@@ -538,30 +540,41 @@ func rootfsCacheKey(cfg config) (string, error) {
 	}
 	defer func() { _ = handle.Close() }()
 
-	hasher := sha256.New()
+	hasher := digest.SHA256.NewHash()
 	if _, err := io.Copy(hasher, handle); err != nil {
 		return "", fmt.Errorf("hash init %s: %w", cfg.Init, err)
 	}
 
-	return cfg.Image + "@init:" + hex.EncodeToString(hasher.Sum(nil)), nil
+	return cfg.Image + "@init:" + hasher.Digest().Hex(), nil
 }
 
-// newDownloadClient builds the shared client for host-side fetches: primordium's transporter,
-// which layers retry/backoff/jitter/Retry-After/User-Agent over the standard transport. The
-// caller closes it (CloseIdleConnections) to stop the client's background workers.
+// newDownloadClient builds the shared client for host-side fetches, with retries of the
+// request under it. The caller closes its idle connections (CloseIdleConnections).
+//
+// TLS as Go defaults it and any key: cdn.kernel.org speaks no TLS 1.3, and github.com agrees
+// no key exchange the levels above Legacy offer. Neither is what vouches for a download: its
+// sha256 pin is.
 func newDownloadClient() *http.Client {
-	return transporter.NewClient(transporter.Options{
-		MaxRetries:     3,
-		InitialBackoff: time.Second,
-		MaxBackoff:     downloadMaxBackoff,
-		UserAgent:      "ossein-kernel",
+	client := xhttp.NewClient(xhttp.Config{
+		TLS:          xhttp.Legacy,
+		Certificates: xhttp.AnyKeys,
+		StallTimeout: downloadIdleTimeout,
+		UserAgent:    "ossein-kernel",
 	})
+
+	client.Transport = retry.NewTransport(client.Transport, retry.Options{
+		Retries:    downloadRetries,
+		Backoff:    downloadBackoff,
+		MaxBackoff: downloadMaxBackoff,
+	})
+
+	return client
 }
 
 // sourceTarball is the kernel source's cache path under workdir. Named once, here, because
 // two places must agree on it: the download and the build.env line that tells the guest.
 func sourceTarball(workdir string, cfg config) string {
-	return cachePath(filepath.Join(workdir, "source.tar.xz"), cfg.SourceSHA)
+	return cachePath(filepath.Join(workdir, "source.tar.xz"), cfg.SourceSHA.Digest)
 }
 
 // cacheKeyLen is how much of the sha256 names a cached download.
@@ -571,35 +584,29 @@ const cacheKeyLen = 12
 // as a miss rather than as a cached file that failed its checksum: `source.tar.xz` for
 // digest 039aef84f2b0… is `source-039aef84f2b0.tar.xz`. The warning fetchFile logs on a
 // mismatch is then reserved for a file that changed under the same pin. No digest, no key.
-func cachePath(base, wantSHA string) string {
-	if len(wantSHA) < cacheKeyLen {
+func cachePath(base string, want digest.Digest) string {
+	if want.IsZero() {
 		return base
 	}
 
 	dir, name := filepath.Split(base)
 	stem, ext, _ := strings.Cut(name, ".")
 
-	return filepath.Join(dir, stem+"-"+wantSHA[:cacheKeyLen]+"."+ext)
+	return filepath.Join(dir, stem+"-"+want.Hex()[:cacheKeyLen]+"."+ext)
 }
 
 // cachedArtifactOK reports whether dest can stand in for a fresh download: a non-empty
-// file matching wantSHA, or any non-empty file when nothing is pinned. A cached file
-// that fails its pin is unusable, and the caller re-downloads it.
-func cachedArtifactOK(ctx context.Context, dest, wantSHA, label string) bool {
+// file matching want. A cached file that fails its pin is unusable, and the caller
+// re-downloads it.
+func cachedArtifactOK(ctx context.Context, dest string, want digest.Digest, label string) bool {
 	fi, err := os.Stat(dest)
 	if err != nil || fi.Size() == 0 {
 		return false
 	}
 
-	if wantSHA == "" {
-		slog.InfoContext(ctx, "reusing cached artifact", "artifact", label, "path", dest)
-
-		return true
-	}
-
 	slog.InfoContext(ctx, "verifying cached checksum", "artifact", label)
 
-	if err := verifySHA(dest, wantSHA); err == nil {
+	if err := verifySHA(dest, want); err == nil {
 		slog.InfoContext(ctx, "reusing verified artifact", "artifact", label, "path", dest)
 
 		return true
@@ -647,10 +654,16 @@ func downloadWithRetries(ctx context.Context, client *http.Client, url, tmp, lab
 }
 
 // fetchFile downloads url to dest unless a usable copy is already cached there, checks it
-// against wantSHA, and only then renames it into place: a killed run leaves a .part, never
+// against want, and only then renames it into place: a killed run leaves a .part, never
 // a truncated file at the path the cache check trusts.
-func fetchFile(ctx context.Context, client *http.Client, url, dest, wantSHA, label string) error {
-	if cachedArtifactOK(ctx, dest, wantSHA, label) {
+func fetchFile(
+	ctx context.Context,
+	client *http.Client,
+	url, dest string,
+	want digest.Digest,
+	label string,
+) error {
+	if cachedArtifactOK(ctx, dest, want, label) {
 		return nil
 	}
 
@@ -667,16 +680,12 @@ func fetchFile(ctx context.Context, client *http.Client, url, dest, wantSHA, lab
 		return err
 	}
 
-	if wantSHA != "" {
-		// A full re-read of the file to hash it — for the ~1.8 GB tarball this is a
-		// multi-second pass with no network, so label it or it reads as a post-100% hang.
-		slog.InfoContext(ctx, "verifying checksum", "artifact", label, "mb", written>>20)
+	// A full re-read of the file to hash it — for the ~1.8 GB tarball this is a
+	// multi-second pass with no network, so label it or it reads as a post-100% hang.
+	slog.InfoContext(ctx, "verifying checksum", "artifact", label, "mb", written>>20)
 
-		if err := verifySHA(tmp, wantSHA); err != nil {
-			return err
-		}
-	} else {
-		slog.WarnContext(ctx, "no checksum pin; artifact unverified", "artifact", label, "path", dest)
+	if err := verifySHA(tmp, want); err != nil {
+		return err
 	}
 
 	if err := os.Rename(tmp, dest); err != nil {
@@ -686,13 +695,9 @@ func fetchFile(ctx context.Context, client *http.Client, url, dest, wantSHA, lab
 	return nil
 }
 
-// downloadAttempt performs one GET into tmp (truncating it), bounded by a mid-body idle
-// watchdog: if no bytes arrive within downloadIdleTimeout it cancels the request so the
-// otherwise-blocked Read returns and fetchFile can retry. Returns bytes written on success.
+// downloadAttempt performs one GET into tmp (truncating it). A body that goes quiet fails its
+// Read (the client's StallTimeout), so fetchFile can retry. Returns bytes written on success.
 func downloadAttempt(ctx context.Context, client *http.Client, url, tmp, label string) (int64, error) {
-	ctx, cancel := context.WithCancelCause(ctx)
-	defer cancel(nil)
-
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
 	if err != nil {
 		return 0, fmt.Errorf("build request for %s: %w", label, err)
@@ -714,55 +719,13 @@ func downloadAttempt(ctx context.Context, client *http.Client, url, tmp, label s
 		return 0, fmt.Errorf("create temp file %s: %w", tmp, err)
 	}
 
-	body := newStallReader(resp.Body, downloadIdleTimeout, cancel)
-	defer body.stop()
-
-	written, err := copyWithProgress(outFile, body, resp.ContentLength, label)
+	written, err := copyWithProgress(outFile, resp.Body, resp.ContentLength, label)
 	if closeErr := outFile.Close(); closeErr != nil && err == nil {
 		err = fmt.Errorf("close temp file %s: %w", tmp, closeErr)
 	}
 
-	if err != nil {
-		// The watchdog cancels with errDownloadStall; surface that rather than the generic
-		// "context canceled" the interrupted Read reports.
-		if cause := context.Cause(ctx); errors.Is(cause, errDownloadStall) {
-			return written, fmt.Errorf("download %s: %w", label, cause)
-		}
-
-		return written, err
-	}
-
-	return written, nil
+	return written, err
 }
-
-// stallReader wraps a download body and fires cancel(errDownloadStall) if no Read makes
-// progress within idle. The timer is reset on every non-empty Read; stop() disarms it. Uses an
-// AfterFunc timer (no channel), so Reset from within Read is race-free for our single reader.
-type stallReader struct {
-	r      io.Reader
-	idle   time.Duration
-	cancel context.CancelCauseFunc
-	timer  *time.Timer
-}
-
-func newStallReader(r io.Reader, idle time.Duration, cancel context.CancelCauseFunc) *stallReader {
-	sr := &stallReader{r: r, idle: idle, cancel: cancel}
-	sr.timer = time.AfterFunc(idle, func() { cancel(errDownloadStall) })
-
-	return sr
-}
-
-func (sr *stallReader) Read(p []byte) (int, error) {
-	nread, err := sr.r.Read(p)
-	if nread > 0 {
-		sr.timer.Reset(sr.idle)
-	}
-
-	//nolint:wrapcheck // io.Reader passthrough — must forward err verbatim (io.EOF sentinel)
-	return nread, err
-}
-
-func (sr *stallReader) stop() { sr.timer.Stop() }
 
 func prepareLLVM(ctx context.Context, client *http.Client, cfg config) (string, error) {
 	// Check the extraction stamp FIRST: if the toolchain is already extracted for this exact
@@ -772,14 +735,14 @@ func prepareLLVM(ctx context.Context, client *http.Client, cfg config) (string, 
 	stamp := filepath.Join(llvmDir, ".ossein-llvm-sha")
 
 	stampSHA, err := os.ReadFile(stamp) // #nosec G304 -- stamp is a fixed scratchDir path
-	if err == nil && strings.TrimSpace(string(stampSHA)) == cfg.LLVMSHA {
+	if err == nil && strings.TrimSpace(string(stampSHA)) == cfg.LLVMSHA.Hex() {
 		slog.InfoContext(ctx, "reusing extracted LLVM toolchain", "path", llvmDir)
 
 		return llvmDir, nil
 	}
 
-	tarball := cachePath(filepath.Join(scratchDir(), "llvm.tar.xz"), cfg.LLVMSHA)
-	if err := fetchFile(ctx, client, cfg.LLVMURL, tarball, cfg.LLVMSHA, "LLVM toolchain"); err != nil {
+	tarball := cachePath(filepath.Join(scratchDir(), "llvm.tar.xz"), cfg.LLVMSHA.Digest)
+	if err := fetchFile(ctx, client, cfg.LLVMURL, tarball, cfg.LLVMSHA.Digest, "LLVM toolchain"); err != nil {
 		return "", err
 	}
 
@@ -797,7 +760,7 @@ func prepareLLVM(ctx context.Context, client *http.Client, cfg config) (string, 
 		return "", fmt.Errorf("extract LLVM toolchain: %w", err)
 	}
 
-	if err := filesystem.WriteFile(stamp, []byte(cfg.LLVMSHA), filesystem.FilePermissionsPrivate); err != nil {
+	if err := writeFile(stamp, []byte(cfg.LLVMSHA.Hex())); err != nil {
 		return "", err
 	}
 
@@ -1006,10 +969,10 @@ func resolveBootstrap(ctx context.Context, client *http.Client, cfg config) (str
 		)
 	}
 
-	return fetchSeedKernel(ctx, client, cfg.KataURL, cfg.KataSHA)
+	return fetchSeedKernel(ctx, client, cfg.KataURL, cfg.KataSHA.Digest)
 }
 
-func fetchSeedKernel(ctx context.Context, client *http.Client, url, wantSHA string) (string, error) {
+func fetchSeedKernel(ctx context.Context, client *http.Client, url string, want digest.Digest) (string, error) {
 	cache := filepath.Join(scratchDir(), "bootstrap-kernel-arm64")
 	if fi, err := os.Stat(cache); err == nil && fi.Size() > 0 {
 		slog.InfoContext(ctx, "bootstrap: cached kernel", "path", cache)
@@ -1017,8 +980,8 @@ func fetchSeedKernel(ctx context.Context, client *http.Client, url, wantSHA stri
 		return cache, nil
 	}
 
-	tarball := cachePath(filepath.Join(scratchDir(), "seed-kernel.tar.zst"), wantSHA)
-	if err := fetchFile(ctx, client, url, tarball, wantSHA, "Seed kernel"); err != nil {
+	tarball := cachePath(filepath.Join(scratchDir(), "seed-kernel.tar.zst"), want)
+	if err := fetchFile(ctx, client, url, tarball, want, "Seed kernel"); err != nil {
 		return "", err
 	}
 
@@ -1159,21 +1122,20 @@ func logProgress(label string, written, total, deltaBytes int64, since time.Dura
 	}
 }
 
-func verifySHA(file, want string) error {
+func verifySHA(file string, want digest.Digest) error {
 	handle, err := os.Open(file) // #nosec G304 -- file is a program-built artifact path
 	if err != nil {
 		return fmt.Errorf("open %s: %w", file, err)
 	}
 	defer func() { _ = handle.Close() }()
 
-	h := sha256.New()
-	if _, err := io.Copy(h, handle); err != nil {
+	hasher := digest.SHA256.NewHash()
+	if _, err := io.Copy(hasher, handle); err != nil {
 		return fmt.Errorf("hash %s: %w", file, err)
 	}
 
-	got := hex.EncodeToString(h.Sum(nil))
-	if !strings.EqualFold(got, want) {
-		return fmt.Errorf("%w: got %s want %s", errSHAMismatch, got, want)
+	if got := hasher.Digest(); got != want {
+		return fmt.Errorf("%w: got %s want %s", errSHAMismatch, got.Hex(), want.Hex())
 	}
 
 	return nil
@@ -1189,7 +1151,16 @@ func copyFile(src, dst string) error {
 		return fmt.Errorf("create dir for %s: %w", dst, err)
 	}
 
-	return filesystem.WriteFile(dst, data, filesystem.FilePermissionsPrivate)
+	return writeFile(dst, data)
+}
+
+// writeFile writes a file of the build's own, for this user alone: whole, or not at all.
+func writeFile(name string, data []byte) error {
+	if err := ffilesystem.WriteFile(name, data, filesystem.FilePermissionsPrivate); err != nil {
+		return fmt.Errorf("write %s: %w", name, err)
+	}
+
+	return nil
 }
 
 // stagePatches copies srcDir/*.patch into destDir for build.sh to apply. destDir is
