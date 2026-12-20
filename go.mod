@@ -13,7 +13,7 @@ require (
 	github.com/vishvananda/netlink v1.3.1
 	go.farcloser.world/filesystem v0.0.0-20261220000100-29b351ea5079
 	go.farcloser.world/integrity v0.0.0-20261219210635-67dd246f26cf
-	go.farcloser.world/xhttp v0.0.0-20261220000427-34da558d8f3a
+	go.farcloser.world/xhttp v0.0.0-20261220224327-a73a20089c1a
 	golang.org/x/sys v0.51.0
 )
 
