@@ -25,6 +25,9 @@ golangci:
             allow:
               - github.com/mycophonic/primordium
               - github.com/forkcloser/xz
+              - go.farcloser.world/filesystem
+              - go.farcloser.world/integrity
+              - go.farcloser.world/xhttp
               - github.com/alecthomas/kong
               # Standalone build environment: VZ boot, rootfs packer, guest init.
               - github.com/Code-Hex/vz/v3

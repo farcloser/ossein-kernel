@@ -5,32 +5,42 @@ package main
 import (
 	"path/filepath"
 	"testing"
+
+	"go.farcloser.world/integrity/digest"
 )
 
 func TestCachePath(t *testing.T) {
 	t.Parallel()
 
-	const digest = "039aef84f2b0994aeda3f4fcfc3d02ec9d7a9bbb9020ea264c43f446c860f606"
+	pinned, err := digest.Parse("sha256:039aef84f2b0994aeda3f4fcfc3d02ec9d7a9bbb9020ea264c43f446c860f606")
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
 		name string
 		base string
-		sha  string
+		sha  digest.Digest
 		want string
 	}{
 		{
 			"keyed by digest",
 			filepath.Join("scratch", "source.tar.xz"),
-			digest,
+			pinned,
 			filepath.Join("scratch", "source-039aef84f2b0.tar.xz"),
 		},
 		{
 			"whole extension chain kept",
 			filepath.Join("scratch", "seed-kernel.tar.zst"),
-			digest,
+			pinned,
 			filepath.Join("scratch", "seed-kernel-039aef84f2b0.tar.zst"),
 		},
-		{"no digest, no key", filepath.Join("scratch", "source.tar.xz"), "", filepath.Join("scratch", "source.tar.xz")},
+		{
+			"no digest, no key",
+			filepath.Join("scratch", "source.tar.xz"),
+			digest.Digest{},
+			filepath.Join("scratch", "source.tar.xz"),
+		},
 	}
 
 	for _, tc := range cases {
