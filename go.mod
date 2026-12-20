@@ -9,11 +9,11 @@ require (
 	github.com/forkcloser/xz v1.1.2
 	github.com/google/go-containerregistry v0.22.1
 	github.com/insomniacslk/dhcp v0.0.0-20261014062924-c6bb46ad3f3a
-	github.com/mycophonic/primordium v0.15.2-0.20261219210527-25e17bed18f3
+	github.com/mycophonic/primordium v0.15.2-0.20261220203840-1f654732bc8b
 	github.com/vishvananda/netlink v1.3.1
-	go.farcloser.world/filesystem v0.0.0-20261219205646-f9554e278a01
+	go.farcloser.world/filesystem v0.0.0-20261220000100-29b351ea5079
 	go.farcloser.world/integrity v0.0.0-20261219210635-67dd246f26cf
-	go.farcloser.world/xhttp v0.0.0-20261219210155-61fac6337e76
+	go.farcloser.world/xhttp v0.0.0-20261220000427-34da558d8f3a
 	golang.org/x/sys v0.51.0
 )
 
@@ -21,7 +21,7 @@ require (
 	github.com/Code-Hex/go-infinity-channel v1.0.0 // indirect
 	github.com/docker/cli v29.7.2+incompatible // indirect
 	github.com/docker/docker-credential-helpers v0.9.8 // indirect
-	github.com/forkcloser/go-compress v0.3.1-0.20261219191211-c0835e61aaa7 // indirect
+	github.com/forkcloser/go-compress v0.3.1-0.20261219211730-d0711ce25585 // indirect
 	github.com/forkcloser/go-xz/v2 v2.0.0-rc.4.0.20261212200438-1704bd62df2c // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/josharian/native v1.1.0 // indirect
