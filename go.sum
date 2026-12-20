@@ -84,8 +84,8 @@ github.com/vishvananda/netns v0.0.5 h1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zd
 github.com/vishvananda/netns v0.0.5/go.mod h1:SpkAiCQRtJ6TvvxPnOSyH3BMl6unz3xZlaprSwhNNJM=
 go.farcloser.world/blake3/v2 v2.0.0-rc.5.0.20261218050432-7e590c781d39 h1:1dCV92XwepFsoo8T5e3/E1QAQS/fSTtuccQ4Iyv1UaM=
 go.farcloser.world/blake3/v2 v2.0.0-rc.5.0.20261218050432-7e590c781d39/go.mod h1:2vtrGI/Dns7OKvS817kn7ZEwUbHVpnTE0zDNGRyZtKU=
-go.farcloser.world/filesystem v0.0.0-20261220000100-29b351ea5079 h1:4MOblgZmiXDBHuio4G744ldXm861+FmXlZjjj/nYK4k=
-go.farcloser.world/filesystem v0.0.0-20261220000100-29b351ea5079/go.mod h1:Vp0aB3SmkdVXyOQlYTw4wL7lPsYlUdpjm3peXaYUPD8=
+go.farcloser.world/filesystem v0.0.0-20261220230953-7265736af836 h1:AE1f0FHAGAOgmqDYK7R0gj5CWdz8grMKRyl7ZV0+wHU=
+go.farcloser.world/filesystem v0.0.0-20261220230953-7265736af836/go.mod h1:Vp0aB3SmkdVXyOQlYTw4wL7lPsYlUdpjm3peXaYUPD8=
 go.farcloser.world/integrity v0.0.0-20261219210635-67dd246f26cf h1:Luegj0PwipegF6EPyNk3ac/00pkZaq1cRy9uB1w42NY=
 go.farcloser.world/integrity v0.0.0-20261219210635-67dd246f26cf/go.mod h1:uI0z0XgMsTEl9lbUcPwwaLPPWNFXcwIdEkFvgYM9gZc=
 go.farcloser.world/xhttp v0.0.0-20261220000427-34da558d8f3a h1:ZkVHgoj2FlO2yuMSg1CvN/pa9bVQRw75NA+xOdxSUmU=
