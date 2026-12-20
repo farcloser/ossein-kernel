@@ -88,8 +88,8 @@ go.farcloser.world/filesystem v0.0.0-20261220000100-29b351ea5079 h1:4MOblgZmiXDB
 go.farcloser.world/filesystem v0.0.0-20261220000100-29b351ea5079/go.mod h1:Vp0aB3SmkdVXyOQlYTw4wL7lPsYlUdpjm3peXaYUPD8=
 go.farcloser.world/integrity v0.0.0-20261219210635-67dd246f26cf h1:Luegj0PwipegF6EPyNk3ac/00pkZaq1cRy9uB1w42NY=
 go.farcloser.world/integrity v0.0.0-20261219210635-67dd246f26cf/go.mod h1:uI0z0XgMsTEl9lbUcPwwaLPPWNFXcwIdEkFvgYM9gZc=
-go.farcloser.world/xhttp v0.0.0-20261220000427-34da558d8f3a h1:ZkVHgoj2FlO2yuMSg1CvN/pa9bVQRw75NA+xOdxSUmU=
-go.farcloser.world/xhttp v0.0.0-20261220000427-34da558d8f3a/go.mod h1:b0IIgQsL8bq0nyHIsTdBggt1Zfie4cf700XwB2/lcDk=
+go.farcloser.world/xhttp v0.0.0-20261220224327-a73a20089c1a h1:J02PMML4ZioC9rpQOQnGFspmudkjFXBnt/qiQ/JFL+0=
+go.farcloser.world/xhttp v0.0.0-20261220224327-a73a20089c1a/go.mod h1:b0IIgQsL8bq0nyHIsTdBggt1Zfie4cf700XwB2/lcDk=
 go.farcloser.world/xos v1.0.0-rc.1.0.20261218050319-7dc9f40d7bf6 h1:5E/PO6V44dIBLNAzKO/qmkMmcLF0qlcZc5T8k2j1sNg=
 go.farcloser.world/xos v1.0.0-rc.1.0.20261218050319-7dc9f40d7bf6/go.mod h1:CH9tTFShDzeq7K91bYqsfW48+ntwInBbFcEJuBPWyBI=
 golang.org/x/crypto v0.62.0 h1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=
