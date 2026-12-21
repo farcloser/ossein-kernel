@@ -9,11 +9,11 @@ require (
 	github.com/forkcloser/xz v1.1.2
 	github.com/google/go-containerregistry v0.22.1
 	github.com/insomniacslk/dhcp v0.0.0-20261014062924-c6bb46ad3f3a
-	github.com/mycophonic/primordium v0.15.2-0.20261221075048-5003922cc334
+	github.com/mycophonic/primordium v0.15.2-0.20261221174124-277af6ef230f
 	github.com/vishvananda/netlink v1.3.1
 	go.farcloser.world/filesystem v0.0.0-20261221025635-c320308c7e17
 	go.farcloser.world/integrity v0.0.0-20261221013456-0a39156ab8e9
-	go.farcloser.world/xhttp v0.0.0-20261221060525-3d2f213b33b1
+	go.farcloser.world/xhttp v0.0.0-20261221080336-547789c1fdb5
 	golang.org/x/sys v0.51.0
 )
 
