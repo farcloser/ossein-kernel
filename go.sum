@@ -57,8 +57,8 @@ github.com/mdlayher/packet v1.1.2 h1:3Up1NG6LZrsgDVn6X4L9Ge/iyRyxFEFD9o6Pr3Q1nQY
 github.com/mdlayher/packet v1.1.2/go.mod h1:GEu1+n9sG5VtiRE4SydOmX5GTwyyYlteZiFU+x0kew4=
 github.com/mdlayher/socket v0.4.1 h1:eM9y2/jlbs1M615oshPQOHZzj6R6wMT7bX5NPiQvn2U=
 github.com/mdlayher/socket v0.4.1/go.mod h1:cAqeGjoufqdxWkD7DkpyS+wcefOtmu5OQ8KuoJGIReA=
-github.com/mycophonic/primordium v0.15.2-0.20261221000205-b3d3a187903b h1:LjSwwZ9w0P3J65Ev1/LbmKmZN4fpOjtJMaSHRhgKMgI=
-github.com/mycophonic/primordium v0.15.2-0.20261221000205-b3d3a187903b/go.mod h1:QXi/8JWQ3/uDF0Wbwvw+MqZ4GW7Q9SMtegNCSntVGZA=
+github.com/mycophonic/primordium v0.15.2-0.20261221065714-76ed340387d1 h1:8ApJzcJ1UqneY9es6h2gHWj9w6CNK2R3S+TBd2C2TWc=
+github.com/mycophonic/primordium v0.15.2-0.20261221065714-76ed340387d1/go.mod h1:DnIX5IAz80ngK9f+/hpSUfgqjNrEhZ1q/ahM+IrIx6Y=
 github.com/opencontainers/go-digest v1.0.0 h1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=
 github.com/opencontainers/go-digest v1.0.0/go.mod h1:0JzlMkj0TRzQZfJkVvzbP0HBR3IKzErnv2BNG4W4MAM=
 github.com/opencontainers/image-spec v1.1.1 h1:y0fUlFfIZhPF1W537XOLg0/fcx6zcHCJwooC2xJA040=
