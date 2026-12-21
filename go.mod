@@ -9,7 +9,7 @@ require (
 	github.com/forkcloser/xz v1.1.2
 	github.com/google/go-containerregistry v0.22.1
 	github.com/insomniacslk/dhcp v0.0.0-20261014062924-c6bb46ad3f3a
-	github.com/mycophonic/primordium v0.15.2-0.20261221000205-b3d3a187903b
+	github.com/mycophonic/primordium v0.15.2-0.20261221065714-76ed340387d1
 	github.com/vishvananda/netlink v1.3.1
 	go.farcloser.world/filesystem v0.0.0-20261220233710-6ae5b8e6dd73
 	go.farcloser.world/integrity v0.0.0-20261219210635-67dd246f26cf
