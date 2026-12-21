@@ -11,7 +11,7 @@ require (
 	github.com/insomniacslk/dhcp v0.0.0-20261014062924-c6bb46ad3f3a
 	github.com/mycophonic/primordium v0.15.2-0.20261220203840-1f654732bc8b
 	github.com/vishvananda/netlink v1.3.1
-	go.farcloser.world/filesystem v0.0.0-20261220230953-7265736af836
+	go.farcloser.world/filesystem v0.0.0-20261220233710-6ae5b8e6dd73
 	go.farcloser.world/integrity v0.0.0-20261219210635-67dd246f26cf
 	go.farcloser.world/xhttp v0.0.0-20261220224327-a73a20089c1a
 	golang.org/x/sys v0.51.0
