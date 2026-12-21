@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync/atomic"
 	"testing"
 
@@ -74,6 +75,10 @@ func TestFetchFile(t *testing.T) {
 
 		if got, err := os.ReadFile(dest); err != nil || !bytes.Equal(got, content) {
 			t.Fatalf("destination holds %q, %v", got, err)
+		}
+
+		if got, want := holds(t, filepath.Dir(dest)), []string{"artifact"}; !slices.Equal(got, want) {
+			t.Fatalf("the directory holds %q, want %q", got, want)
 		}
 	})
 

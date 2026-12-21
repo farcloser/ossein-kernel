@@ -89,8 +89,9 @@ const smokeTestMemory = bytesize.GiB
 const minKernelBytes = 1 << 20
 
 // partialSuffix marks an in-progress download/build artifact; every cacheable artifact
-// (downloads, the seed kernel, the root disk) is written under this suffix and renamed
-// into place only on success, so its cache check can never accept a truncated file.
+// (downloads, the seed kernel, the root disk) is written under this suffix and published
+// at its name only on success, so its cache check can never accept a truncated file, and
+// a killed run leaves one file the next writes over.
 const partialSuffix = ".part"
 
 // Static build errors — the conditions the build fails on, wrapped with the specifics
@@ -509,7 +510,7 @@ func prepareRootfs(ctx context.Context, cfg config) (string, error) {
 
 	slog.InfoContext(ctx, "building Debian root disk from image", "image", cfg.Image)
 
-	// Build to a temp path then rename — the same atomicity contract as fetchFile and
+	// Build to a temp path then publish — the same atomicity contract as fetchFile and
 	// fetchSeedKernel: an uncleanly-killed build (SIGKILL, power loss) must not leave a
 	// partial ext4 at the final path, where the stamp-match + Size()>0 reuse check above
 	// would accept it forever, wedging every future boot on a corrupt disk.
@@ -518,8 +519,8 @@ func prepareRootfs(ctx context.Context, cfg config) (string, error) {
 		return "", fmt.Errorf("build rootfs: %w", err)
 	}
 
-	if err := os.Rename(partial, rootImage); err != nil {
-		return "", fmt.Errorf("rename root disk into place: %w", err)
+	if err := ffilesystem.Publish(partial, rootImage); err != nil {
+		return "", fmt.Errorf("publish root disk: %w", err)
 	}
 
 	if err := writeFile(stamp, []byte(key)); err != nil {
@@ -654,7 +655,7 @@ func downloadWithRetries(ctx context.Context, client *http.Client, url, tmp, lab
 }
 
 // fetchFile downloads url to dest unless a usable copy is already cached there, checks it
-// against want, and only then renames it into place: a killed run leaves a .part, never
+// against want, and only then publishes it at dest: a killed run leaves a .part, never
 // a truncated file at the path the cache check trusts.
 func fetchFile(
 	ctx context.Context,
@@ -688,8 +689,8 @@ func fetchFile(
 		return err
 	}
 
-	if err := os.Rename(tmp, dest); err != nil {
-		return fmt.Errorf("rename %s to %s: %w", tmp, dest, err)
+	if err := ffilesystem.Publish(tmp, dest); err != nil {
+		return fmt.Errorf("publish %s: %w", label, err)
 	}
 
 	return nil
@@ -1030,7 +1031,7 @@ func extractSeedKernel(tarball, cache string) error {
 	return errNoSeedVmlinux
 }
 
-// writeSeedKernel extracts to a temp path and renames: an interrupted cold-start extract
+// writeSeedKernel extracts to a temp path and publishes it: an interrupted cold-start extract
 // must not leave a truncated kernel that fetchSeedKernel's Size()>0 reuse check accepts
 // forever, wedging every future cold start at VM boot.
 func writeSeedKernel(cache string, tarReader *tar.Reader) error {
@@ -1055,8 +1056,8 @@ func writeSeedKernel(cache string, tarReader *tar.Reader) error {
 		return fmt.Errorf("close seed file %s: %w", partial, err)
 	}
 
-	if err := os.Rename(partial, cache); err != nil {
-		return fmt.Errorf("rename seed kernel into place: %w", err)
+	if err := ffilesystem.Publish(partial, cache); err != nil {
+		return fmt.Errorf("publish seed kernel: %w", err)
 	}
 
 	return nil
