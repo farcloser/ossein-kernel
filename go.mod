@@ -11,7 +11,7 @@ require (
 	github.com/insomniacslk/dhcp v0.0.0-20261014062924-c6bb46ad3f3a
 	github.com/mycophonic/primordium v0.15.2-0.20261223041018-c5954d137335
 	github.com/vishvananda/netlink v1.3.1
-	go.farcloser.world/filesystem v0.0.0-20261221025635-c320308c7e17
+	go.farcloser.world/filesystem v0.0.0-20261223191714-b0f38988f861
 	go.farcloser.world/integrity v0.0.0-20261221013456-0a39156ab8e9
 	go.farcloser.world/xhttp v0.0.0-20261223013743-af09ead96bf5
 	golang.org/x/sys v0.51.0
@@ -37,7 +37,7 @@ require (
 	github.com/u-root/uio v0.0.0-20230220225925-ffce2a382923 // indirect
 	github.com/vishvananda/netns v0.0.5 // indirect
 	go.farcloser.world/blake3/v2 v2.0.0-rc.5.0.20261218050432-7e590c781d39 // indirect
-	go.farcloser.world/xos v1.0.0-rc.1.0.20261221044438-49066e2b8be1 // indirect
+	go.farcloser.world/xos v1.0.0-rc.2 // indirect
 	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
