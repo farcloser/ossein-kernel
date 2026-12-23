@@ -39,7 +39,7 @@ require (
 	go.farcloser.world/blake3/v2 v2.0.0-rc.5.0.20261218050432-7e590c781d39 // indirect
 	go.farcloser.world/xos v1.0.0-rc.1.0.20261218050319-7dc9f40d7bf6 // indirect
 	golang.org/x/crypto v0.62.0 // indirect
-	golang.org/x/mod v0.40.0 // indirect
+	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.22.0 // indirect
 )
