@@ -22,8 +22,8 @@ github.com/docker/docker-credential-helpers v0.9.8 h1:bIREROb7So6PRlq6KTtdS9MPEj
 github.com/docker/docker-credential-helpers v0.9.8/go.mod h1:v1S+hepowrQXITkEfw6o4+BMbGot02wiKpzWhGUZK6c=
 github.com/elliotwutingfeng/asciiset v0.0.0-20260129054604-cfde2086bc57 h1:x5yxNrq8XffV/OoNUeFPM6hxHVi5OTspSTBxr/9pemg=
 github.com/elliotwutingfeng/asciiset v0.0.0-20260129054604-cfde2086bc57/go.mod h1:GLo/8fDswSAniFG+BFIaiSPcK610jyzgEhWYPQwuQdw=
-github.com/forkcloser/go-compress v0.3.1-0.20261223120442-1b454a61a407 h1:g8nNRlRfb7e8Ud7B39f1de2drQ0k8aqAHg0yaUVZd2U=
-github.com/forkcloser/go-compress v0.3.1-0.20261223120442-1b454a61a407/go.mod h1:Epz5MLVM/JzGrmwZDCyO3BLvXdrBpbTDGAuOcjer4To=
+github.com/forkcloser/go-compress v0.3.1-0.20261224051434-49a88c98b9a8 h1:vv2UY1K9EigX+Ji2CdMmz9sX0xmI65J5GI209KbS1Fk=
+github.com/forkcloser/go-compress v0.3.1-0.20261224051434-49a88c98b9a8/go.mod h1:9uJgvHESXYTqi62iefEBLWjzsT9Nn8jrP6z/VhsWtro=
 github.com/forkcloser/go-xz/v2 v2.0.0-rc.4.0.20261212200438-1704bd62df2c h1:v2JkGI23TMfzJOPKZ6JwFv/SlCG7ByDo5pK1w6egYyA=
 github.com/forkcloser/go-xz/v2 v2.0.0-rc.4.0.20261212200438-1704bd62df2c/go.mod h1:sqSSvYhjkNZzpHX+tMUmP+nUcAeqyzjPNFGoH8xSjbw=
 github.com/forkcloser/xz v1.1.2 h1:lTJexF5hDWc7gw1+d7/+iPLOYZ1jlBoD4kTfwz0dNTc=
@@ -55,8 +55,8 @@ github.com/mdlayher/packet v1.1.2 h1:3Up1NG6LZrsgDVn6X4L9Ge/iyRyxFEFD9o6Pr3Q1nQY
 github.com/mdlayher/packet v1.1.2/go.mod h1:GEu1+n9sG5VtiRE4SydOmX5GTwyyYlteZiFU+x0kew4=
 github.com/mdlayher/socket v0.4.1 h1:eM9y2/jlbs1M615oshPQOHZzj6R6wMT7bX5NPiQvn2U=
 github.com/mdlayher/socket v0.4.1/go.mod h1:cAqeGjoufqdxWkD7DkpyS+wcefOtmu5OQ8KuoJGIReA=
-github.com/mycophonic/primordium v0.15.2-0.20261223221659-f3142df7d889 h1:+6kgzJE6Lt+lFq6QKUkfq5hpvd523Beyr2VHsU8Qzps=
-github.com/mycophonic/primordium v0.15.2-0.20261223221659-f3142df7d889/go.mod h1:LCtS17QKMFfWYawMhaAW6/fNbZsOZemIyWqkUgHf1rw=
+github.com/mycophonic/primordium v0.15.2-0.20261224094041-7929ae7a011f h1:HRMpqNq3PNd+FtT4IQkSycEk01xqJqIAhJ4yjz4d3qk=
+github.com/mycophonic/primordium v0.15.2-0.20261224094041-7929ae7a011f/go.mod h1:lfleK3x+qkY7dEfFkVoEMX05FOzuB8zcYPcj82GQkcs=
 github.com/opencontainers/go-digest v1.0.0 h1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=
 github.com/opencontainers/go-digest v1.0.0/go.mod h1:0JzlMkj0TRzQZfJkVvzbP0HBR3IKzErnv2BNG4W4MAM=
 github.com/opencontainers/image-spec v1.1.1 h1:y0fUlFfIZhPF1W537XOLg0/fcx6zcHCJwooC2xJA040=
@@ -88,8 +88,8 @@ go.farcloser.world/integrity v0.0.0-20261224034955-cfd728c73e9e h1:yl7Ec0utd/X7M
 go.farcloser.world/integrity v0.0.0-20261224034955-cfd728c73e9e/go.mod h1:hwY1PRCdATliXg5VZcOhWAGMKYuhLF/EReWL4K0FTuE=
 go.farcloser.world/xhttp v0.0.0-20261223013743-af09ead96bf5 h1:6CUQx75gsuw8oMq4MYSFaClc6HRP2Ugw++eE6SVIRuI=
 go.farcloser.world/xhttp v0.0.0-20261223013743-af09ead96bf5/go.mod h1:b0IIgQsL8bq0nyHIsTdBggt1Zfie4cf700XwB2/lcDk=
-go.farcloser.world/xos v1.0.0-rc.1.0.20261221044438-49066e2b8be1 h1:a1f3ZV8OHUoJprGRBmWivZmRZwd7KkufeFE/xhxvSwA=
-go.farcloser.world/xos v1.0.0-rc.1.0.20261221044438-49066e2b8be1/go.mod h1:CH9tTFShDzeq7K91bYqsfW48+ntwInBbFcEJuBPWyBI=
+go.farcloser.world/xos v1.0.0-rc.2 h1:T7Aa15RDY/Xvq/EtShlsNXtr/8AuDCV4WvRSBJVvyMM=
+go.farcloser.world/xos v1.0.0-rc.2/go.mod h1:CH9tTFShDzeq7K91bYqsfW48+ntwInBbFcEJuBPWyBI=
 golang.org/x/crypto v0.62.0 h1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=
 golang.org/x/crypto v0.62.0/go.mod h1:qywgRrkk8CUzHAezvsBJWGQjrBXHTAgebh8POubonFg=
 golang.org/x/mod v0.43.0 h1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=
