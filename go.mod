@@ -12,7 +12,7 @@ require (
 	github.com/mycophonic/primordium v0.15.2-0.20261224215525-dd0deb7074dd
 	github.com/vishvananda/netlink v1.3.1
 	go.farcloser.world/filesystem v0.1.0
-	go.farcloser.world/integrity v0.0.0-20261224034955-cfd728c73e9e
+	go.farcloser.world/integrity v1.0.0-rc.1
 	go.farcloser.world/xhttp v0.1.0
 	golang.org/x/sys v0.51.0
 )
