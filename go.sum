@@ -22,8 +22,8 @@ github.com/docker/docker-credential-helpers v0.9.8 h1:bIREROb7So6PRlq6KTtdS9MPEj
 github.com/docker/docker-credential-helpers v0.9.8/go.mod h1:v1S+hepowrQXITkEfw6o4+BMbGot02wiKpzWhGUZK6c=
 github.com/elliotwutingfeng/asciiset v0.0.0-20260129054604-cfde2086bc57 h1:x5yxNrq8XffV/OoNUeFPM6hxHVi5OTspSTBxr/9pemg=
 github.com/elliotwutingfeng/asciiset v0.0.0-20260129054604-cfde2086bc57/go.mod h1:GLo/8fDswSAniFG+BFIaiSPcK610jyzgEhWYPQwuQdw=
-github.com/forkcloser/go-compress v0.3.1-0.20261227031405-c655fd60a6ca h1:WNAf7VopKvEhxVJ/ReqPbzxssse95kEcuxeNODtXl4I=
-github.com/forkcloser/go-compress v0.3.1-0.20261227031405-c655fd60a6ca/go.mod h1:2+8GumbDpNqKVWXUrAdVP7OjqyY117psf/+hdgFHkaQ=
+github.com/forkcloser/go-compress v0.3.1-0.20261229071535-a11008a9a9dc h1:SymRKn6AKxrx4g+Q7joMp9wmsDn9poKPfdMtRzXq4sQ=
+github.com/forkcloser/go-compress v0.3.1-0.20261229071535-a11008a9a9dc/go.mod h1:2+8GumbDpNqKVWXUrAdVP7OjqyY117psf/+hdgFHkaQ=
 github.com/forkcloser/go-xz/v2 v2.0.0-rc.4.0.20261212200438-1704bd62df2c h1:v2JkGI23TMfzJOPKZ6JwFv/SlCG7ByDo5pK1w6egYyA=
 github.com/forkcloser/go-xz/v2 v2.0.0-rc.4.0.20261212200438-1704bd62df2c/go.mod h1:sqSSvYhjkNZzpHX+tMUmP+nUcAeqyzjPNFGoH8xSjbw=
 github.com/forkcloser/xz v1.1.2 h1:lTJexF5hDWc7gw1+d7/+iPLOYZ1jlBoD4kTfwz0dNTc=
@@ -55,8 +55,8 @@ github.com/mdlayher/packet v1.1.2 h1:3Up1NG6LZrsgDVn6X4L9Ge/iyRyxFEFD9o6Pr3Q1nQY
 github.com/mdlayher/packet v1.1.2/go.mod h1:GEu1+n9sG5VtiRE4SydOmX5GTwyyYlteZiFU+x0kew4=
 github.com/mdlayher/socket v0.4.1 h1:eM9y2/jlbs1M615oshPQOHZzj6R6wMT7bX5NPiQvn2U=
 github.com/mdlayher/socket v0.4.1/go.mod h1:cAqeGjoufqdxWkD7DkpyS+wcefOtmu5OQ8KuoJGIReA=
-github.com/mycophonic/primordium v0.15.2-0.20261227213340-79f4600067f9 h1:y+ViZQlak/j91A9Wm9ACX866fjf2qn1uzpephFRu1pI=
-github.com/mycophonic/primordium v0.15.2-0.20261227213340-79f4600067f9/go.mod h1:aX1m60JLYFriiZ7XeZAgOHznBLkihaD0pCsMy+ygyIs=
+github.com/mycophonic/primordium v0.15.2-0.20261229103352-0a59aee6390c h1:vPTaGrmcfSf6U0V++KSML2VVK6EJG0fZw1VTf9yTPPI=
+github.com/mycophonic/primordium v0.15.2-0.20261229103352-0a59aee6390c/go.mod h1:AdvAC3rbUBqHYCs6Ti+he662XUlL4rAiECV36m+6Lj8=
 github.com/opencontainers/go-digest v1.0.0 h1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=
 github.com/opencontainers/go-digest v1.0.0/go.mod h1:0JzlMkj0TRzQZfJkVvzbP0HBR3IKzErnv2BNG4W4MAM=
 github.com/opencontainers/image-spec v1.1.1 h1:y0fUlFfIZhPF1W537XOLg0/fcx6zcHCJwooC2xJA040=
