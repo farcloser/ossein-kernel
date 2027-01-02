@@ -3,7 +3,7 @@ module github.com/farcloser/ossein-kernel
 go 1.27.0
 
 require (
-	github.com/Code-Hex/vz/v3 v3.8.0
+	github.com/Code-Hex/vz/v4 v4.0.0
 	github.com/alecthomas/kong v1.17.0
 	github.com/diskfs/go-diskfs v1.9.6
 	github.com/forkcloser/xz v1.1.2
